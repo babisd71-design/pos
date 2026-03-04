@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ασκήσεις Επιρρημάτων</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap');
+
+:root {
+  --bg: #eef6ff;
+  --card: #ffffff;
+  --primary: #2563eb;
+  --secondary: #7c3aed;
+  --xronos: #7c3aed;
+  --tropos: #ea580c;
+  --topos: #059669;
+  --posou: #dc2626;
+  --xronos-light: #f3f0ff;
+  --tropos-light: #fff7ed;
+  --topos-light: #ecfdf5;
+  --posou-light: #fff1f2;
+  --text: #1e293b;
+  --muted: #64748b;
+  --success: #16a34a;
+  --wrong: #ef4444;
+  --shadow: 0 4px 20px rgba(0,0,0,0.09);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 16px;
+}
+
+/* ---- HEADER ---- */
+.main-header {
+  background: linear-gradient(135deg, #1d4ed8 0%, #7c3aed 100%);
+  border-radius: 22px;
+  padding: 22px 28px;
+  color: white;
+  text-align: center;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 28px rgba(37,99,235,0.35);
+}
+.main-header h1 { font-family: 'Baloo 2', cursive; font-size: 1.8em; letter-spacing: .5px; }
+.main-header p { font-size: .92em; opacity: .88; margin-top: 4px; }
+
+/* ---- TABS ---- */
+.tabs {
+  display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap;
+}
+.tab-btn {
+  font-family: 'Nunito', sans-serif;
+  font-size: .95em; font-weight: 800;
+  padding: 11px 26px; border-radius: 50px;
+  border: 2.5px solid transparent;
+  cursor: pointer;
+  transition: all .2s;
+  background: white;
+  color: var(--muted);
+  box-shadow: var(--shadow);
+}
+.tab-btn.active { background: linear-gradient(135deg,#2563eb,#7c3aed); color: white; border-color: transparent; box-shadow: 0 6px 20px rgba(37,99,235,.35); transform: translateY(-2px); }
+.tab-btn:not(.active):hover { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeUp .35s ease; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+/* ---- SHARED COMPONENTS ---- */
+.section-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.3em; color: var(--primary);
+  margin-bottom: 6px;
+}
+.instr-box {
+  background: #fffbeb; border: 2px solid #fbbf24;
+  border-radius: 14px; padding: 12px 18px;
+  font-size: .92em; font-weight: 700; color: #78350f;
+  margin-bottom: 18px; text-align: center;
+}
+
+/* ========== DRAG & DROP ========== */
+.cards-pool {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  justify-content: center;
+  background: white; border-radius: 18px;
+  padding: 20px; margin-bottom: 22px;
+  box-shadow: var(--shadow); min-height: 80px;
+}
+.adv-card {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: white; border-radius: 30px;
+  padding: 9px 20px;
+  font-size: 1em; font-weight: 800;
+  cursor: grab; user-select: none;
+  box-shadow: 0 4px 14px rgba(37,99,235,.3);
+  transition: transform .15s, box-shadow .15s, opacity .15s;
+  touch-action: none;
+}
+.adv-card:hover { transform: scale(1.08) rotate(-2deg); box-shadow: 0 7px 20px rgba(37,99,235,.4); }
+.adv-card.dragging { opacity: .45; transform: scale(1.12); cursor: grabbing; }
+.adv-card.placed-correct { cursor: default; }
+.adv-card.placed-wrong {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  animation: wobble .5s;
+}
+@keyframes wobble { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-8deg)} 75%{transform:rotate(8deg)} }
+
+.buckets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px; margin-bottom: 22px;
+}
+.bucket {
+  border-radius: 18px; padding: 16px;
+  min-height: 130px;
+  border: 3px dashed transparent;
+  transition: border-color .2s, background .2s;
+  position: relative;
+}
+.bucket.xronos { background: var(--xronos-light); border-color: #c4b5fd; }
+.bucket.tropos  { background: var(--tropos-light);  border-color: #fdba74; }
+.bucket.topos   { background: var(--topos-light);   border-color: #6ee7b7; }
+.bucket.posou   { background: var(--posou-light);   border-color: #fca5a5; }
+.bucket.over    { border-style: solid; transform: scale(1.02); }
+.bucket-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1em; font-weight: 800; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.bucket.xronos .bucket-title { color: var(--xronos); }
+.bucket.tropos .bucket-title  { color: var(--tropos); }
+.bucket.topos  .bucket-title  { color: var(--topos); }
+.bucket.posou  .bucket-title  { color: var(--posou); }
+.bucket-cards { display: flex; flex-wrap: wrap; gap: 6px; }
+.bucket-card {
+  border-radius: 20px; padding: 6px 14px;
+  font-size: .9em; font-weight: 800; color: white;
+  animation: popIn .3s;
+}
+@keyframes popIn { 0%{transform:scale(0)} 60%{transform:scale(1.18)} 100%{transform:scale(1)} }
+.bucket.xronos .bucket-card { background: var(--xronos); }
+.bucket.tropos .bucket-card  { background: var(--tropos); }
+.bucket.topos  .bucket-card  { background: var(--topos); }
+.bucket.posou  .bucket-card  { background: var(--posou); }
+.bucket-card.wrong-placed { background: var(--wrong) !important; }
+
+/* ========== SYNONYMS ========== */
+.quiz-counter {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 14px; font-weight: 700; font-size: .9em; color: var(--muted);
+}
+.quiz-progress-bar { background: #e2e8f0; border-radius: 30px; height: 10px; flex: 1; margin: 0 12px; overflow: hidden; }
+.quiz-progress-fill { height: 100%; border-radius: 30px; background: linear-gradient(90deg,#2563eb,#7c3aed); transition: width .5s; }
+
+.question-card {
+  background: white; border-radius: 20px;
+  padding: 26px 28px; margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+.q-sentence {
+  font-size: 1.08em; line-height: 1.85;
+  margin-bottom: 16px;
+}
+.q-sentence em {
+  font-style: normal;
+  background: linear-gradient(135deg,#2563eb,#7c3aed);
+  color: white; border-radius: 7px;
+  padding: 2px 9px; font-weight: 800;
+}
+.q-label { font-size: .88em; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+.options-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.opt-btn {
+  font-family: 'Nunito', sans-serif;
+  font-size: .97em; font-weight: 800;
+  padding: 11px 22px; border-radius: 14px;
+  border: 2.5px solid #e2e8f0;
+  background: #f8fafc; color: var(--text);
+  cursor: pointer; transition: all .18s;
+  flex: 1 1 120px;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; transform: translateY(-2px); }
+.opt-btn.correct { background: #dcfce7; border-color: var(--success); color: var(--success); }
+.opt-btn.incorrect { background: #fee2e2; border-color: var(--wrong); color: var(--wrong); }
+.opt-btn.reveal { background: #dcfce7; border-color: var(--success); color: var(--success); opacity: .7; }
+.opt-btn:disabled { cursor: default; }
+
+.feedback-msg {
+  border-radius: 14px; padding: 12px 18px;
+  font-weight: 700; font-size: .95em;
+  margin-bottom: 14px; display: none; text-align: center;
+}
+.feedback-msg.show { display: block; animation: fadeUp .25s; }
+.feedback-msg.ok  { background: #dcfce7; color: var(--success); border: 2px solid #86efac; }
+.feedback-msg.nok { background: #fee2e2; color: var(--wrong); border: 2px solid #fca5a5; }
+
+.btn-next {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(135deg,#2563eb,#7c3aed);
+  color: white; border: none; border-radius: 30px;
+  padding: 12px 32px; font-size: 1em; font-weight: 800;
+  cursor: pointer; transition: transform .15s, box-shadow .15s;
+  display: none;
+}
+.btn-next.show { display: inline-block; }
+.btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,99,235,.4); }
+
+/* ---- SCORE PANELS ---- */
+.score-panel {
+  background: white; border-radius: 22px; padding: 32px;
+  text-align: center; box-shadow: var(--shadow);
+  display: none; margin-bottom: 20px;
+}
+.score-panel.show { display: block; animation: fadeUp .4s; }
+.score-big { font-family: 'Baloo 2', cursive; font-size: 3em; color: var(--primary); }
+.score-emoji { font-size: 3em; margin-bottom: 10px; }
+.score-msg { font-size: 1.05em; font-weight: 700; margin: 8px 0 20px; }
+.score-details { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+.score-chip { background: #f1f5f9; border-radius: 12px; padding: 10px 18px; font-weight: 700; font-size: .9em; }
+.btn-retry {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(135deg,#2563eb,#7c3aed);
+  color: white; border: none; border-radius: 30px;
+  padding: 12px 36px; font-size: 1em; font-weight: 800;
+  cursor: pointer; transition: transform .15s, box-shadow .15s;
+}
+.btn-retry:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,99,235,.4); }
+
+/* TOAST */
+.toast {
+  position: fixed; top: 76px; left: 50%;
+  transform: translateX(-50%) scale(0);
+  background: white; border-radius: 50px;
+  padding: 11px 26px; font-size: 1.35em; font-weight: 800;
+  box-shadow: 0 8px 28px rgba(0,0,0,.15);
+  z-index: 9999; transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) scale(1); }
+
+.dd-stats { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 18px; }
+.dd-chip { background: white; border-radius: 12px; padding: 10px 18px; text-align: center; box-shadow: var(--shadow); }
+.dd-chip .n { font-family:'Baloo 2',cursive; font-size:1.7em; }
+.dd-chip .l { font-size:.75em; color:var(--muted); font-weight:700; }
+
+footer { text-align:center; font-size:.78em; color:var(--muted); margin-top:16px; padding: 8px; }
+footer a { color:var(--primary); font-weight:700; text-decoration:none; }
+</style>
+</head>
+<body>
+
+<div class="main-header">
+  <h1>🎓 Ασκήσεις Επιρρημάτων</h1>
+  <p>Δύο διαφορετικές ασκήσεις — Διάλεξε όποια θέλεις!</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('drag')">🎯 Ταξινόμηση (Drag & Drop)</button>
+  <button class="tab-btn" onclick="switchTab('syn')">🔄 Συνώνυμα & Αντικατάσταση</button>
+</div>
+
+<!-- ===== TAB 1: DRAG & DROP ===== -->
+<div id="tab-drag" class="tab-panel active">
+  <div class="instr-box">
+    🖱️ <strong>Σύρε</strong> κάθε επίρρημα στον σωστό κουβά! Αν κάνεις λάθος → το επίρρημα επιστρέφει!
+  </div>
+
+  <div class="dd-stats">
+    <div class="dd-chip"><div class="n" id="dd-correct" style="color:var(--success)">0</div><div class="l">Σωστά</div></div>
+    <div class="dd-chip"><div class="n" id="dd-wrong-n" style="color:var(--wrong)">0</div><div class="l">Λάθη</div></div>
+    <div class="dd-chip"><div class="n" id="dd-remain" style="color:var(--primary)">0</div><div class="l">Μένουν</div></div>
+  </div>
+
+  <div class="cards-pool" id="cardsPool"></div>
+
+  <div class="buckets">
+    <div class="bucket xronos" id="bucket-xronos" data-cat="xronos"
+         ondragover="onOver(event)" ondragleave="onLeave(event)" ondrop="onDrop(event)">
+      <div class="bucket-title">⏰ Χρόνου <small style="font-size:.75em;opacity:.7">(Πότε;)</small></div>
+      <div class="bucket-cards" id="bc-xronos"></div>
+    </div>
+    <div class="bucket tropos" id="bucket-tropos" data-cat="tropos"
+         ondragover="onOver(event)" ondragleave="onLeave(event)" ondrop="onDrop(event)">
+      <div class="bucket-title">🎭 Τρόπου <small style="font-size:.75em;opacity:.7">(Πώς;)</small></div>
+      <div class="bucket-cards" id="bc-tropos"></div>
+    </div>
+    <div class="bucket topos" id="bucket-topos" data-cat="topos"
+         ondragover="onOver(event)" ondragleave="onLeave(event)" ondrop="onDrop(event)">
+      <div class="bucket-title">📍 Τόπου <small style="font-size:.75em;opacity:.7">(Πού;)</small></div>
+      <div class="bucket-cards" id="bc-topos"></div>
+    </div>
+    <div class="bucket posou" id="bucket-posou" data-cat="posou"
+         ondragover="onOver(event)" ondragleave="onLeave(event)" ondrop="onDrop(event)">
+      <div class="bucket-title">📏 Ποσού <small style="font-size:.75em;opacity:.7">(Πόσο;)</small></div>
+      <div class="bucket-cards" id="bc-posou"></div>
+    </div>
+  </div>
+
+  <div class="score-panel" id="dd-score">
+    <div class="score-emoji" id="dd-score-emoji"></div>
+    <div class="score-big" id="dd-score-pct"></div>
+    <div class="score-msg" id="dd-score-msg"></div>
+    <div class="score-details">
+      <div class="score-chip">✅ Σωστά: <span id="dds-c"></span></div>
+      <div class="score-chip">❌ Λάθη: <span id="dds-w"></span></div>
+    </div>
+    <button class="btn-retry" onclick="initDrag()">🔄 Ξανά!</button>
+  </div>
+</div>
+
+<!-- ===== TAB 2: SYNONYMS ===== -->
+<div id="tab-syn" class="tab-panel">
+  <div class="instr-box">
+    🔍 Διάβασε την πρόταση. Το <strong>μπλε επίρρημα</strong> είναι υπογραμμισμένο.<br>
+    Ποια λέξη από τις τρεις έχει <strong>παρόμοια σημασία</strong>;
+  </div>
+
+  <div class="quiz-counter">
+    <span id="q-num">Ερώτηση 1/12</span>
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="q-fill" style="width:0%"></div></div>
+    <span id="q-score-live">0 / 0</span>
+  </div>
+
+  <div class="question-card" id="qCard">
+    <div class="q-sentence" id="qSentence"></div>
+    <div class="q-label">Ποια λέξη έχει παρόμοια σημασία με το επίρρημα;</div>
+    <div class="options-grid" id="qOptions"></div>
+  </div>
+
+  <div class="feedback-msg" id="qFeedback"></div>
+  <button class="btn-next" id="btnNext" onclick="nextQuestion()">Επόμενη →</button>
+
+  <div class="score-panel" id="syn-score">
+    <div class="score-emoji" id="syn-score-emoji"></div>
+    <div class="score-big" id="syn-score-pct"></div>
+    <div class="score-msg" id="syn-score-msg"></div>
+    <div class="score-details">
+      <div class="score-chip">✅ Σωστά: <span id="syns-c"></span></div>
+      <div class="score-chip">❌ Λάθη: <span id="syns-w"></span></div>
+    </div>
+    <button class="btn-retry" onclick="initSyn()">🔄 Ξανά!</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  Δημιουργός: <strong>Χαράλαμπος Διαμαντής</strong> |
+  <a href="https://daskalemata.weebly.com/" target="_blank">daskalemata.weebly.com</a>
+</footer>
+
+<script>
+// ===================== TABS =====================
+function switchTab(t) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ===================== TOAST =====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove('show'), 1700);
+}
+
+// ===================== DRAG & DROP =====================
+const ddData = [
+  {word:'ξαφνικά',  cat:'tropos'}, {word:'εκεί',       cat:'topos'},
+  {word:'χθες',     cat:'xronos'}, {word:'γρήγορα',    cat:'tropos'},
+  {word:'πολύ',     cat:'posou'},  {word:'πάντα',      cat:'xronos'},
+  {word:'ήσυχα',    cat:'tropos'}, {word:'μέσα',       cat:'topos'},
+  {word:'σχεδόν',   cat:'posou'},  {word:'αύριο',      cat:'xronos'},
+  {word:'μακριά',   cat:'topos'},  {word:'αθόρυβα',    cat:'tropos'},
+  {word:'τώρα',     cat:'xronos'}, {word:'εδώ',        cat:'topos'},
+  {word:'λίγο',     cat:'posou'},  {word:'δυνατά',     cat:'tropos'},
+  {word:'ποτέ',     cat:'xronos'}, {word:'καλά',       cat:'tropos'},
+  {word:'παντού',   cat:'topos'},  {word:'αρκετά',     cat:'posou'},
+];
+
+let ddCorrect=0, ddWrong=0, ddDragging=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function initDrag(){
+  ddCorrect=0; ddWrong=0;
+  document.getElementById('dd-score').classList.remove('show');
+  ['xronos','tropos','topos','posou'].forEach(c=>{
+    document.getElementById('bc-'+c).innerHTML='';
+  });
+  updateDDStats();
+
+  const pool = document.getElementById('cardsPool');
+  pool.innerHTML='';
+  shuffle([...ddData]).forEach(item=>{
+    const card = document.createElement('div');
+    card.className='adv-card';
+    card.textContent=item.word;
+    card.dataset.cat=item.cat;
+    card.draggable=true;
+    card.id='card-'+item.word;
+    card.addEventListener('dragstart',onDragStart);
+    card.addEventListener('dragend',onDragEnd);
+    // Touch support
+    card.addEventListener('touchstart',onTouchStart,{passive:false});
+    card.addEventListener('touchmove',onTouchMove,{passive:false});
+    card.addEventListener('touchend',onTouchEnd);
+    pool.appendChild(card);
+  });
+  document.getElementById('dd-remain').textContent=ddData.length;
+}
+
+function updateDDStats(){
+  document.getElementById('dd-correct').textContent=ddCorrect;
+  document.getElementById('dd-wrong-n').textContent=ddWrong;
+  const remaining = document.getElementById('cardsPool').children.length;
+  document.getElementById('dd-remain').textContent=remaining;
+}
+
+// --- Drag events ---
+function onDragStart(e){ ddDragging=e.currentTarget; e.currentTarget.classList.add('dragging'); }
+function onDragEnd(e){ e.currentTarget.classList.remove('dragging'); ddDragging=null; }
+function onOver(e){ e.preventDefault(); e.currentTarget.classList.add('over'); }
+function onLeave(e){ e.currentTarget.classList.remove('over'); }
+
+function onDrop(e){
+  e.preventDefault();
+  const bucket = e.currentTarget;
+  bucket.classList.remove('over');
+  if(!ddDragging) return;
+  handlePlace(ddDragging, bucket.dataset.cat, bucket);
+}
+
+function handlePlace(card, targetCat, bucket){
+  const correctCat = card.dataset.cat;
+  if(targetCat === correctCat){
+    ddCorrect++;
+    card.classList.remove('dragging');
+    // Add to bucket
+    const bc = document.getElementById('bc-'+correctCat);
+    const placed = document.createElement('span');
+    placed.className='bucket-card';
+    placed.textContent=card.textContent;
+    bc.appendChild(placed);
+    card.remove();
+    showToast(['🎉 Μπράβο!','⭐ Σωστά!','✨ Τέλεια!','🏆 Ωραία!'][Math.floor(Math.random()*4)]);
+  } else {
+    ddWrong++;
+    card.classList.add('placed-wrong');
+    setTimeout(()=>card.classList.remove('placed-wrong'), 600);
+    showToast(['❌ Λάθος κατηγορία!','🤔 Ξαναδοκίμασε!','🔍 Σκέψου πάλι!'][Math.floor(Math.random()*3)]);
+  }
+  updateDDStats();
+  if(document.getElementById('cardsPool').children.length===0) setTimeout(showDDResult,600);
+}
+
+function showDDResult(){
+  const total=ddData.length;
+  const pct=Math.max(0,Math.round(((ddCorrect-ddWrong*.5)/total)*100));
+  let emoji,msg;
+  if(pct>=90){emoji='🏆🌟';msg='Εξαιρετικά! Τα ξέρεις όλα!';}
+  else if(pct>=70){emoji='🎉😄';msg='Πολύ καλά! Συνέχισε!';}
+  else if(pct>=50){emoji='👍😊';msg='Καλή προσπάθεια! Λίγη άσκηση ακόμη!';}
+  else{emoji='📚💪';msg='Επανάλαβε τις κατηγορίες και προσπάθησε ξανά!';}
+  document.getElementById('dd-score-emoji').textContent=emoji;
+  document.getElementById('dd-score-pct').textContent=pct+'%';
+  document.getElementById('dd-score-msg').textContent=msg;
+  document.getElementById('dds-c').textContent=ddCorrect;
+  document.getElementById('dds-w').textContent=ddWrong;
+  document.getElementById('dd-score').classList.add('show');
+}
+
+// --- Touch support for mobile ---
+let touchCard=null, touchClone=null, touchOffX=0, touchOffY=0;
+function onTouchStart(e){
+  touchCard=e.currentTarget;
+  const touch=e.touches[0];
+  const rect=touchCard.getBoundingClientRect();
+  touchOffX=touch.clientX-rect.left;
+  touchOffY=touch.clientY-rect.top;
+  touchClone=touchCard.cloneNode(true);
+  touchClone.style.cssText=`position:fixed;z-index:9999;pointer-events:none;opacity:.85;
+    left:${touch.clientX-touchOffX}px;top:${touch.clientY-touchOffY}px;
+    width:${rect.width}px;`;
+  document.body.appendChild(touchClone);
+  touchCard.style.opacity='.3';
+  e.preventDefault();
+}
+function onTouchMove(e){
+  const touch=e.touches[0];
+  if(touchClone){
+    touchClone.style.left=(touch.clientX-touchOffX)+'px';
+    touchClone.style.top=(touch.clientY-touchOffY)+'px';
+  }
+  e.preventDefault();
+}
+function onTouchEnd(e){
+  if(touchClone){touchClone.remove();touchClone=null;}
+  if(!touchCard){return;}
+  touchCard.style.opacity='';
+  const touch=e.changedTouches[0];
+  const el=document.elementFromPoint(touch.clientX,touch.clientY);
+  const bucket=el?.closest('.bucket');
+  if(bucket) handlePlace(touchCard,bucket.dataset.cat,bucket);
+  touchCard=null;
+}
+
+// ===================== SYNONYMS =====================
+const synQuestions=[
+  // ΤΡΟΠΟΣ — κοντινά λάθη: άλλα επιρρήματα τρόπου με παρόμοιο αλλά όχι ίδιο νόημα
+  {sent:'Η γάτα κινήθηκε <em>αθόρυβα</em> στο δωμάτιο.',
+   adv:'αθόρυβα', correct:'ήσυχα',
+   wrong:['απαλά','αργά'],
+   explain:'Το «αθόρυβα» και το «ήσυχα» σημαίνουν χωρίς θόρυβο. Το «απαλά» σημαίνει με τρυφερότητα και το «αργά» αναφέρεται στην ταχύτητα.'},
+
+  {sent:'Το τρένο έφτασε <em>αργά</em> στον σταθμό.',
+   adv:'αργά', correct:'σιγά-σιγά',
+   wrong:['ήρεμα','σταθερά'],
+   explain:'Το «αργά» και το «σιγά-σιγά» δηλώνουν αργή ταχύτητα. Το «ήρεμα» αναφέρεται στον τρόπο, όχι στην ταχύτητα, και το «σταθερά» στη συνέχεια.'},
+
+  {sent:'Το παιδί έτρεξε <em>γρήγορα</em> προς το σπίτι.',
+   adv:'γρήγορα', correct:'βιαστικά',
+   wrong:['ορμητικά','αμέσως'],
+   explain:'Το «γρήγορα» και το «βιαστικά» δηλώνουν ταχύτητα κίνησης. Το «ορμητικά» έχει έννοια δύναμης και το «αμέσως» αναφέρεται στον χρόνο.'},
+
+  {sent:'Το αγόρι κοιτούσε <em>προσεκτικά</em> τον χάρτη.',
+   adv:'προσεκτικά', correct:'επιμελώς',
+   wrong:['αδιάκοπα','ατενώς'],
+   explain:'Το «προσεκτικά» και το «επιμελώς» σημαίνουν με μεγάλη προσοχή. Το «αδιάκοπα» σημαίνει χωρίς διακοπή και το «ατενώς» σημαίνει απλώς σταθερό βλέμμα.'},
+
+  {sent:'Η βροχή σταμάτησε <em>απότομα</em>.',
+   adv:'απότομα', correct:'ξαφνικά',
+   wrong:['αμέσως','βίαια'],
+   explain:'Το «απότομα» και το «ξαφνικά» σημαίνουν χωρίς προειδοποίηση. Το «αμέσως» τονίζει τον χρόνο και το «βίαια» τη δύναμη.'},
+
+  {sent:'Μίλησε <em>δυνατά</em> για να τον ακούσουν όλοι.',
+   adv:'δυνατά', correct:'ψηλόφωνα',
+   wrong:['ορμητικά','θαρραλέα'],
+   explain:'Το «δυνατά» και το «ψηλόφωνα» αναφέρονται στη μεγάλη ένταση της φωνής. Το «ορμητικά» έχει έννοια δύναμης-κίνησης και το «θαρραλέα» αναφέρεται στο θάρρος.'},
+
+  // ΧΡΟΝΟΣ — κοντινά λάθη: άλλα επιρρήματα χρόνου
+  {sent:'<em>Αμέσως</em> ειδοποίησε τους γονείς του.',
+   adv:'Αμέσως', correct:'τώρα', capCorrect:true,
+   wrong:['αργότερα','σύντομα'],
+   explain:'Το «αμέσως» και το «τώρα» σημαίνουν χωρίς καμία καθυστέρηση. Το «αργότερα» σημαίνει σε κάποια ώρα στο μέλλον και το «σύντομα» σε λίγο χρόνο — όχι τώρα αμέσως.'},
+
+  {sent:'Κάθε μέρα πηγαίνει <em>τακτικά</em> στο σχολείο.',
+   adv:'τακτικά', correct:'κανονικά',
+   wrong:['πάντα','αδιάκοπα'],
+   explain:'Το «τακτικά» και το «κανονικά» δηλώνουν σταθερή επανάληψη. Το «πάντα» σημαίνει χωρίς καμία εξαίρεση και το «αδιάκοπα» σημαίνει χωρίς στάση.'},
+
+  // ΤΟΠΟΣ — κοντινά λάθη: άλλα επιρρήματα τόπου
+  {sent:'Το λουλούδι βρίσκεται <em>κοντά</em> στο παράθυρο.',
+   adv:'κοντά', correct:'δίπλα',
+   wrong:['απέναντι','εκεί'],
+   explain:'Το «κοντά» και το «δίπλα» δηλώνουν μικρή απόσταση. Το «απέναντι» σημαίνει σε αντίθετη πλευρά και το «εκεί» απλώς θέση.'},
+
+  // ΠΟΣΟ — κοντινά λάθη: άλλα επιρρήματα ποσού
+  {sent:'<em>Σχεδόν</em> τελείωσε η εργασία.',
+   adv:'Σχεδόν', correct:'περίπου', capCorrect:true,
+   wrong:['λίγο','μόλις'],
+   explain:'Το «σχεδόν» και το «περίπου» δηλώνουν κάτι που πλησιάζει το πλήρες. Το «λίγο» δηλώνει μικρή ποσότητα και το «μόλις» αναφέρεται σε χρόνο.'},
+
+  {sent:'Η μαθήτρια έγραψε <em>άριστα</em> στο τεστ.',
+   adv:'άριστα', correct:'εξαιρετικά',
+   wrong:['πολύ καλά','ικανοποιητικά'],
+   explain:'Το «άριστα» και το «εξαιρετικά» δηλώνουν το ανώτατο επίπεδο. Το «πολύ καλά» είναι ένα σκαλί χαμηλότερα και το «ικανοποιητικά» ακόμα πιο κάτω.'},
+];
+
+let synIdx=0, synCorrect=0, synWrong=0, synAnswered=false;
+let synOrder=[];
+
+function initSyn(){
+  synIdx=0; synCorrect=0; synWrong=0; synAnswered=false;
+  synOrder=shuffle([...Array(synQuestions.length).keys()]);
+  document.getElementById('syn-score').classList.remove('show');
+  document.getElementById('qCard').style.display='block';
+  document.getElementById('qFeedback').classList.remove('show');
+  document.getElementById('btnNext').classList.remove('show');
+  updateSynProgress();
+  renderQuestion();
+}
+
+function updateSynProgress(){
+  const total=synQuestions.length;
+  document.getElementById('q-num').textContent=`Ερώτηση ${synIdx+1}/${total}`;
+  document.getElementById('q-fill').style.width=((synIdx/total)*100)+'%';
+  document.getElementById('q-score-live').textContent=`${synCorrect} / ${synIdx}`;
+}
+
+function renderQuestion(){
+  synAnswered=false;
+  const q=synQuestions[synOrder[synIdx]];
+  document.getElementById('qSentence').innerHTML=q.sent;
+  document.getElementById('qFeedback').classList.remove('show');
+  document.getElementById('btnNext').classList.remove('show');
+  updateSynProgress();
+
+  const opts=shuffle([q.correct,...q.wrong]);
+  const grid=document.getElementById('qOptions');
+  grid.innerHTML='';
+  opts.forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    const display = q.capCorrect
+      ? opt.charAt(0).toUpperCase() + opt.slice(1)
+      : opt;
+    btn.textContent=display;
+    btn.dataset.val=opt;
+    btn.onclick=()=>answerSyn(opt,q,btn);
+    grid.appendChild(btn);
+  });
+}
+
+function answerSyn(chosen, q, btn){
+  if(synAnswered) return;
+  synAnswered=true;
+  const isCorrect=(chosen===q.correct);
+  if(isCorrect){
+    synCorrect++;
+    btn.classList.add('correct');
+    showFeedback(true,'✅ Σωστά! '+q.explain);
+    showToast(['🎉 Μπράβο!','⭐ Σωστά!','🌟 Τέλεια!','🏆 Ωραία!'][Math.floor(Math.random()*4)]);
+  } else {
+    synWrong++;
+    btn.classList.add('incorrect');
+    // Reveal correct
+    const capCorrect = q.capCorrect
+      ? q.correct.charAt(0).toUpperCase() + q.correct.slice(1)
+      : q.correct;
+    document.querySelectorAll('.opt-btn').forEach(b=>{
+      if(b.dataset.val===q.correct) b.classList.add('reveal');
+    });
+    showFeedback(false,'❌ Όχι ακριβώς. Σωστό: «'+capCorrect+'» — '+q.explain);
+  }
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  document.getElementById('btnNext').classList.add('show');
+}
+
+function showFeedback(ok, msg){
+  const fb=document.getElementById('qFeedback');
+  fb.textContent=msg;
+  fb.className='feedback-msg show '+(ok?'ok':'nok');
+}
+
+function nextQuestion(){
+  synIdx++;
+  if(synIdx>=synQuestions.length){
+    showSynResult(); return;
+  }
+  renderQuestion();
+}
+
+function showSynResult(){
+  const total=synQuestions.length;
+  const pct=Math.round((synCorrect/total)*100);
+  let emoji,msg;
+  if(pct>=90){emoji='🏆🌟';msg='Εξαιρετικά! Έχεις πλούσιο λεξιλόγιο!';}
+  else if(pct>=70){emoji='🎉😄';msg='Πολύ καλά! Συνέχισε έτσι!';}
+  else if(pct>=50){emoji='👍😊';msg='Καλή προσπάθεια! Λίγο ακόμη!';}
+  else{emoji='📚💪';msg='Μελέτησε τα επιρρήματα και προσπάθησε ξανά!';}
+  document.getElementById('syn-score-emoji').textContent=emoji;
+  document.getElementById('syn-score-pct').textContent=pct+'%';
+  document.getElementById('syn-score-msg').textContent=msg;
+  document.getElementById('syns-c').textContent=synCorrect;
+  document.getElementById('syns-w').textContent=synWrong;
+  document.getElementById('qCard').style.display='none';
+  document.getElementById('qFeedback').classList.remove('show');
+  document.getElementById('btnNext').classList.remove('show');
+  document.getElementById('syn-score').classList.add('show');
+}
+
+// ===================== INIT =====================
+initDrag();
+initSyn();
+</script>
+</body>
+</html>
